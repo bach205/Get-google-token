@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Google Login Test</title>
+</head>
+
+<body>
+  <h1>Test Google SSO</h1>
+
+  <h2>Cách 1 (Passport)</h2>
+  <a href="/auth/google">Login với Google</a><br>
+  <a href="/auth/google-drive">Login với Google + Drive</a>
+
+  <h2>Cách 2 (GIS)</h2>
+  <!-- Google Identity button -->
+  <div id="g_id_onload" data-client_id="<%= process.env.GOOGLE_CLIENT_ID %>" data-context="signin" data-ux_mode="popup"
+    data-login_uri="http://localhost:3000/auth/gis" data-auto_prompt="false">
+  </div>
+  <div class="g_id_signin" data-type="standard"></div>
+
+  <!-- Xin quyền Drive bằng code exchange -->
+  <button onclick="loginDrive()">Login GIS + Drive</button>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    async function loginDrive() {
+      const tokenClient = google.accounts.oauth2.initCodeClient({
+        client_id: "<%= process.env.GOOGLE_CLIENT_ID %>",
+        scope: "profile email https://www.googleapis.com/auth/drive.readonly",
+        callback: async (response) => {
+          const res = await fetch("/auth/gis-drive", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code: response.code })
+          });
+          const data = await res.json();
+          console.log("Drive files:", data);
+        },
+      });
+      tokenClient.requestCode();
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,2 @@
+openssl genrsa -aes256 -passout pass:mySecretPass 2048 > private.key
+openssl rsa -in private.key -passin pass:mySecretPass -pubout -out public.key
